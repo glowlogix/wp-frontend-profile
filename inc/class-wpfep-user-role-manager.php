@@ -74,43 +74,28 @@ if (! class_exists('WPFEP_User_Role_Manager')) {
         }
 
         /**
-         * Change primary role without wiping extra roles.
+         * Change primary role, keep any extra roles.
          *
          * @param WP_User $user user object.
          * @param string  $new_role role slug.
          */
         private function swap_primary_role($user, $new_role)
         {
-            $all_role_slugs = array_keys(wp_roles()->roles);
-            $current_roles  = array_values(array_intersect((array) $user->roles, $all_role_slugs));
-            $old_primary    = isset($current_roles[0]) ? $current_roles[0] : '';
+            $roles = (array) $user->roles;
+            $old_primary = isset($roles[0]) ? $roles[0] : '';
 
             if ($old_primary === $new_role) {
                 return;
             }
 
-            $secondary = array_values(array_diff($current_roles, array( $old_primary, $new_role )));
-            $ordered   = array_merge(array( $new_role ), $secondary);
-
-            $caps = (array) $user->caps;
-            foreach ($all_role_slugs as $slug) {
-                unset($caps[ $slug ]);
+            // add first so the user is never left with zero roles
+            if (! in_array($new_role, $roles, true)) {
+                $user->add_role($new_role);
             }
 
-            $new_caps = array();
-            foreach ($ordered as $slug) {
-                $new_caps[ $slug ] = true;
+            if ($old_primary && $old_primary !== $new_role) {
+                $user->remove_role($old_primary);
             }
-            foreach ($caps as $cap => $grant) {
-                $new_caps[ $cap ] = $grant;
-            }
-
-            update_user_meta($user->ID, $user->cap_key, $new_caps);
-            $user->caps = $new_caps;
-            $user->get_role_caps();
-            $user->update_user_level_from_caps();
-
-            do_action('set_user_role', $user->ID, $new_role, $current_roles);
         }
 
         /**
@@ -209,18 +194,38 @@ if (! class_exists('WPFEP_User_Role_Manager')) {
                 $this->redirect_with_error($user_id->get_error_message());
             }
 
-            wp_safe_redirect(add_query_arg('wpfep_user_created', '1', remove_query_arg('wpfep_user_error', $this->get_redirect_url())));
-            exit;
+            $this->redirect_back(array(
+                'wpfep_user_created' => '1',
+            ));
         }
 
         /**
-         * Redirect with error message.
+         * Redirect back with an error.
          *
          * @param string $message error text.
          */
         private function redirect_with_error($message)
         {
-            wp_safe_redirect(add_query_arg('wpfep_user_error', rawurlencode($message), $this->get_redirect_url()));
+            $this->redirect_back(array(
+                'wpfep_user_error' => rawurlencode($message),
+            ));
+        }
+
+        /**
+         * Redirect back to the form page.
+         *
+         * @param array $query_args query args to add.
+         * @SuppressWarnings(PHPMD.ExitExpression)
+         */
+        private function redirect_back($query_args = array())
+        {
+            $url = remove_query_arg(array( 'wpfep_user_created', 'wpfep_user_error' ), $this->get_redirect_url());
+
+            if (! empty($query_args)) {
+                $url = add_query_arg($query_args, $url);
+            }
+
+            wp_safe_redirect($url);
             exit;
         }
 
