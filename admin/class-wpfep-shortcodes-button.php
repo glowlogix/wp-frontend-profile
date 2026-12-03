@@ -60,6 +60,10 @@ if (! class_exists('WPFEP_Admin_Help')) {
                     'title'   => __('Profile', 'wpfep'),
                     'content' => '[wpfep-profile]',
                 ),
+                'wpfep-manage-roles' => array(
+                    'title'   => __('Manage Roles', 'wpfep'),
+                    'content' => '[wpfep_manage_roles]',
+                ),
             );
             $assets_url[] = array('WPFEP_PLUGIN_URL');
             wp_localize_script('wpfep_shortcode_handle', 'wpfep_shortcode', $shortcodes);
