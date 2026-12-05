@@ -33,6 +33,17 @@ function wpfep_register_scripts()
 
     /* small password show/hide toggle */
     wp_enqueue_script('wpfep_password_toggle', WPFEP_PLUGIN_URL . 'assets/js/password-toggle.js', array( 'jquery' ), WPFEP_VERSION, true);
+
+    /* role manager shortcode assets */
+    wp_enqueue_style('wpfep-role-manager', WPFEP_PLUGIN_URL . 'assets/css/role-manager.css', array(), WPFEP_VERSION, 'all');
+    wp_enqueue_script('wpfep-role-manager', WPFEP_PLUGIN_URL . 'assets/js/role-manager.js', array(), WPFEP_VERSION, true);
+    wp_localize_script('wpfep-role-manager', 'wpfepRoleManager', array(
+        'ajaxUrl'          => admin_url('admin-ajax.php'),
+        'nonce'            => wp_create_nonce('wpfep_role_change'),
+        'addUserText'      => __('Add User', 'wpfep'),
+        'hideAddUserText'  => __('Hide Add User', 'wpfep'),
+        'genericErrorText' => __('The role could not be updated. Please try again.', 'wpfep'),
+    ));
 }
 add_action('wp_enqueue_scripts', 'wpfep_register_scripts');
 
