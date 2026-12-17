@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file, per [the Ke
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-06-21
+- Added frontend role management for administrators.
+- Added frontend user listing, user creation, role assignment, and role editing.
+- Hardened frontend role management and aligned it with the plugin structure.
+- Fixed translation output in the system status page and password reset email.
+
+
 ## [1.3.9] - 2026-02-21
 - Fix security isse for approve/reject users.
 
